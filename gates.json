@@ -1,0 +1,25 @@
+{
+  "repo": "field-kit",
+  "criteria": [
+    {
+      "id": "F1",
+      "description": "the form file contains no external URL (test by scanning it)."
+    },
+    {
+      "id": "F2",
+      "description": "an export from the bundled sample validates against the schema."
+    },
+    {
+      "id": "F3",
+      "description": "merging the same file twice changes nothing the second time."
+    },
+    {
+      "id": "F4",
+      "description": "two conflicting values for one field produce a conflict record and leave the inventory value unchanged."
+    },
+    {
+      "id": "F5",
+      "description": "the form's field list is generated from the schema, and a test fails if they drift apart."
+    }
+  ]
+}
