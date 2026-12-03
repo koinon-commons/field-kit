@@ -1,0 +1,12 @@
+[
+  {
+    "id": "SCH-003",
+    "storeys": 2,
+    "structural_class": { "ILL_CLASS_B": 1.0 },
+    "floor_area": {
+      "value": 1450.0,
+      "unit": "m2",
+      "provenance": "MEASURED"
+    }
+  }
+]
