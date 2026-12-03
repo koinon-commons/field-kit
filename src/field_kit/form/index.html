@@ -5,21 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Koinon Field Kit Survey</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 1rem auto; padding: 0 1rem; background: #f8fafc; color: #0f172a; }
+  body {
+    font-family: system-ui, sans-serif;
+    max-width: 640px;
+    margin: 1rem auto;
+    padding: 0 1rem;
+    background: #f8fafc;
+    color: #0f172a;
+  }
   h1 { font-size: 1.4rem; }
   label { display: block; font-weight: 600; margin-top: 1rem; }
   input, select, button {
     width: 100%; min-height: 48px; font-size: 1rem; padding: 0.6rem;
     margin-top: 0.35rem; box-sizing: border-box; border-radius: 8px; border: 1px solid #94a3b8;
   }
-  button { background: #0f766e; color: #ffffff; border: none; font-weight: 700; margin-top: 1.25rem; cursor: pointer; }
-  .card { background: #ffffff; padding: 1rem; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 1rem; }
+  button {
+    background: #0f766e; color: #ffffff; border: none;
+    font-weight: 700; margin-top: 1.25rem; cursor: pointer;
+  }
+  .card {
+    background: #ffffff; padding: 1rem; border-radius: 10px;
+    border: 1px solid #cbd5e1; margin-top: 1rem;
+  }
   .note { font-size: 0.9rem; color: #475569; }
 </style>
 </head>
 <body>
 <h1>Koinon Field Kit (Offline Survey)</h1>
-<p class="note">Records building attributes only. No personal data. Photos are out of scope in this version.</p>
+<p class="note">
+  Records building attributes only. No personal data. Photos are out of scope in this version.
+</p>
 
 <div class="card">
   <label for="mnFile">Load Measure-Next List (JSON, optional)</label>
@@ -91,11 +106,18 @@ document.getElementById("addBtn").addEventListener("click", () => {
   const fa = document.getElementById("floor_area").value;
   if (fa) rec.floor_area = { value: parseFloat(fa), unit: "m2", provenance: "MEASURED" };
   const oc = document.getElementById("occupancy_count").value;
-  if (oc) rec.occupancy_count = { value: parseFloat(oc), unit: "persons", provenance: "MEASURED" };
+  if (oc) {
+    rec.occupancy_count = { value: parseFloat(oc), unit: "persons", provenance: "MEASURED" };
+  }
   const lat = document.getElementById("latitude").value;
   const lon = document.getElementById("longitude").value;
   if (lat && lon) {
-    rec.location = { latitude: parseFloat(lat), longitude: parseFloat(lon), precision_m: 10.0, provenance: "MEASURED" };
+    rec.location = {
+      latitude: parseFloat(lat),
+      longitude: parseFloat(lon),
+      precision_m: 10.0,
+      provenance: "MEASURED",
+    };
   }
   observations.push(rec);
   document.getElementById("preview").textContent = JSON.stringify(observations, null, 2);
