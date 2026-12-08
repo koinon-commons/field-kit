@@ -45,21 +45,50 @@ def _serialize_field_value(val: Any) -> Any:
     return val
 
 
-def _with_measured_provenance(field_name: str, val: Any) -> Any:
-    if isinstance(val, Location):
-        return val.model_copy(update={"provenance": Provenance.MEASURED})
-    if isinstance(val, Quantity):
-        return val.model_copy(update={"provenance": Provenance.MEASURED})
+def _survey_tag(surv: Building, field_name: str, val: Any) -> Provenance:
+    """Return the provenance tag the survey carries for one field.
+
+    A field is MEASURED only if every tag the survey attaches to it (the
+    ``field_provenance`` entry and any tag embedded in a Location or Quantity)
+    is MEASURED or absent. Otherwise the non-MEASURED tag is kept; the
+    ``field_provenance`` entry wins when both are non-MEASURED.
+    """
+    tags: list[Provenance] = []
+    explicit = surv.field_provenance.get(field_name)
+    if explicit is not None:
+        tags.append(explicit)
+    if isinstance(val, (Location, Quantity)):
+        tags.append(val.provenance)
+    for tag in tags:
+        if tag != Provenance.MEASURED:
+            return tag
+    return Provenance.MEASURED
+
+
+def _with_provenance(val: Any, tag: Provenance) -> Any:
+    if isinstance(val, (Location, Quantity)):
+        return val.model_copy(update={"provenance": tag})
     return val
+
+
+def _comparable(val: Any) -> Any:
+    """Serialise a value for comparison, ignoring its embedded provenance tag."""
+    out = _serialize_field_value(val)
+    if isinstance(out, dict):
+        out = {k: v for k, v in out.items() if k != "provenance"}
+    return out
 
 
 def merge_surveys(inventory: list[Building], surveys: list[Building]) -> MergeResult:
     """Merge validated survey Building records into an inventory.
 
-    - Missing or non-MEASURED fields are updated and tagged MEASURED, with prior
-      values preserved in field_history.
+    - Missing or non-MEASURED fields are updated and keep the provenance tag the
+      survey carries for that field; untagged or MEASURED survey fields become
+      MEASURED. A tag is never upgraded to MEASURED. Prior values are preserved
+      in field_history.
     - Identical re-merges are idempotent no-ops.
-    - Conflicting MEASURED values leave the inventory unchanged and record a conflict.
+    - Differing values against an existing MEASURED value leave the inventory
+      unchanged and record a conflict; a non-MEASURED survey never downgrades it.
     """
     by_id: dict[str, Building] = {b.id: b.model_copy(deep=True) for b in inventory}
     order: list[str] = [b.id for b in inventory]
@@ -72,8 +101,9 @@ def merge_surveys(inventory: list[Building], surveys: list[Building]) -> MergeRe
             for fname in MERGEABLE_FIELDS:
                 val = getattr(new_b, fname)
                 if val is not None:
-                    setattr(new_b, fname, _with_measured_provenance(fname, val))
-                    new_b.field_provenance[fname] = Provenance.MEASURED
+                    tag = _survey_tag(surv, fname, val)
+                    setattr(new_b, fname, _with_provenance(val, tag))
+                    new_b.field_provenance[fname] = tag
             by_id[surv.id] = new_b
             order.append(surv.id)
             updated += 1
@@ -88,13 +118,16 @@ def merge_surveys(inventory: list[Building], surveys: list[Building]) -> MergeRe
             if inc_val is None:
                 continue
 
-            inc_measured = _with_measured_provenance(fname, inc_val)
+            tag = _survey_tag(surv, fname, inc_val)
+            inc_measured = _with_provenance(inc_val, tag)
             cur_val = getattr(cur, fname)
             cur_prov = cur.field_provenance.get(fname)
 
-            if _serialize_field_value(cur_val) == _serialize_field_value(inc_measured):
-                if cur_prov != Provenance.MEASURED:
-                    cur.field_provenance[fname] = Provenance.MEASURED
+            if _comparable(cur_val) == _comparable(inc_measured):
+                if cur_prov != tag and cur_prov != Provenance.MEASURED:
+                    cur.field_provenance[fname] = tag
+                    if cur_val is not None and isinstance(cur_val, (Location, Quantity)):
+                        cur_data[fname] = _serialize_field_value(inc_measured)
                     changed = True
                 continue
 
@@ -119,7 +152,7 @@ def merge_surveys(inventory: list[Building], surveys: list[Building]) -> MergeRe
                 )
 
             cur_data[fname] = _serialize_field_value(inc_measured)
-            cur.field_provenance[fname] = Provenance.MEASURED
+            cur.field_provenance[fname] = tag
             changed = True
 
         if changed:
