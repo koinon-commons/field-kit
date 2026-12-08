@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.1
+
+### Added
+- Tests that a survey tag of `SYNTHETIC`, `ILLUSTRATIVE`, `ASSUMED` or `DEFAULT` is kept, untagged becomes `MEASURED`, and `MEASURED` stays `MEASURED`.
+
+### Changed
+- `merge` keeps the provenance tag the survey carries for each field instead of forcing `MEASURED`; tags propagate to the merged inventory and `field_history`. A non-`MEASURED` survey never overwrites or downgrades a `MEASURED` value.
+
+### Fixed
+- Synthetic or illustrative survey values could be shown as `MEASURED` after a merge (hard rule 5).
+
 ## v0.1.0
 
 ### Added
