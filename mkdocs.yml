@@ -1,0 +1,16 @@
+site_name: field-kit
+site_description: Offline field survey form and inventory merge CLI for Koinon Commons.
+repo_url: https://github.com/koinon-commons/field-kit
+docs_dir: docs
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Modules:
+      - form_gen: form_gen.md
+      - merge: merge.md
+      - cli: cli.md
+  - METHODS: METHODS.md
+  - DECISIONS: DECISIONS.md
+  - DEPENDENCIES: DEPENDENCIES.md
+  - NEEDS_SOURCES: NEEDS_SOURCES.md
