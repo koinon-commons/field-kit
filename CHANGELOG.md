@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- README badges, install note (side-by-side clone with `koinon-schema`) and repository map.
+- `CITATION.cff`, `SECURITY.md`.
+- CI workflow (`ruff`, `pyright`, `pytest`, licence gate) and a docs workflow that builds a `mkdocs-material` site and deploys it to GitHub Pages.
+- `mkdocs.yml`; `mkdocs-material` listed in `docs/DEPENDENCIES.md` as CI-only.
+
 ## v0.1.1
 
 ### Added
