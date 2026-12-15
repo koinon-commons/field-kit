@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Docs: gallery, theory, API and worked-examples pages; MathJax; `scripts/figures/make_*.py` generating SYNTHETIC figures and the survey, sync and merge GIF; social preview image.
 - README badges, install note (side-by-side clone with `koinon-schema`) and repository map.
 - `CITATION.cff`, `SECURITY.md`.
 - CI workflow (`ruff`, `pyright`, `pytest`, licence gate) and a docs workflow that builds a `mkdocs-material` site and deploys it to GitHub Pages.

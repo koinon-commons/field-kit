@@ -1,11 +1,28 @@
 site_name: field-kit
-site_description: Offline field survey form and inventory merge CLI for Koinon Commons.
+site_description: Offline field survey form and merge tool for collecting missing building fields, with provenance kept.
+site_url: https://koinon-commons.github.io/field-kit/
 repo_url: https://github.com/koinon-commons/field-kit
 docs_dir: docs
 theme:
   name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 nav:
   - Home: index.md
+  - Gallery: gallery.md
+  - Theory: theory.md
+  - Worked examples: examples.md
+  - API: api.md
   - Modules:
       - form_gen: form_gen.md
       - merge: merge.md
