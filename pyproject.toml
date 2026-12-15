@@ -41,3 +41,6 @@ select = ["E", "F", "I", "W"]
 typeCheckingMode = "basic"
 pythonVersion = "3.12"
 include = ["src", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/figures/*.py" = ["E402", "E501", "I001"]
