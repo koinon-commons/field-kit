@@ -1,4 +1,18 @@
-"""Merge validated field survey exports into a building inventory."""
+"""Merge validated field survey exports into a building inventory.
+
+The merge is a deterministic, per-building, per-field rule set (see the Theory
+page of the documentation). It never averages values, attaches no uncertainty of
+its own and issues no structural or occupancy verdict. Disagreements between two
+``MEASURED`` values are returned as :class:`ConflictRecord` objects and the
+inventory value is left unchanged.
+
+Attributes
+----------
+MERGEABLE_FIELDS : tuple of str
+    Names of the :class:`koinon_schema.Building` fields the merge reads from a
+    survey and may write into the inventory. ``id``, ``field_provenance`` and
+    ``field_history`` are bookkeeping and are never merged as survey values.
+"""
 
 from __future__ import annotations
 
@@ -22,7 +36,21 @@ MERGEABLE_FIELDS = (
 
 @dataclass(frozen=True)
 class ConflictRecord:
-    """Recorded conflict when two MEASURED surveys disagree on a field."""
+    """Recorded conflict when a survey disagrees with a ``MEASURED`` inventory value.
+
+    Attributes
+    ----------
+    building_id : str
+        Identifier of the building the disagreement concerns.
+    field : str
+        Name of the disagreeing field, one of :data:`MERGEABLE_FIELDS`.
+    existing_value : Any
+        The value kept in the inventory, JSON-serialisable (a ``Location`` or
+        ``Quantity`` is dumped to a dict, including its provenance tag).
+    incoming_value : Any
+        The value the survey carried, in the same representation, with the
+        provenance tag the survey attached to it.
+    """
 
     building_id: str
     field: str
@@ -32,7 +60,20 @@ class ConflictRecord:
 
 @dataclass
 class MergeResult:
-    """Result of merging survey records into an inventory."""
+    """Result of merging survey records into an inventory.
+
+    Attributes
+    ----------
+    buildings : list of koinon_schema.Building
+        The merged inventory, in original order with new buildings appended in
+        survey order. These are copies; the inputs are not mutated.
+    conflicts : list of ConflictRecord
+        One record per (building, field, survey) disagreement with a
+        ``MEASURED`` inventory value, in the order encountered.
+    updated_count : int
+        Number of buildings added or changed by the merge. A re-merge of an
+        identical survey gives 0.
+    """
 
     buildings: list[Building]
     conflicts: list[ConflictRecord] = field(default_factory=list)
@@ -40,6 +81,7 @@ class MergeResult:
 
 
 def _serialize_field_value(val: Any) -> Any:
+    """Return a JSON-serialisable form of a field value (dump Location/Quantity)."""
     if isinstance(val, (Location, Quantity)):
         return val.model_dump(mode="json")
     return val
@@ -66,6 +108,7 @@ def _survey_tag(surv: Building, field_name: str, val: Any) -> Provenance:
 
 
 def _with_provenance(val: Any, tag: Provenance) -> Any:
+    """Return ``val`` with its embedded provenance set to ``tag`` (copy, if embedded)."""
     if isinstance(val, (Location, Quantity)):
         return val.model_copy(update={"provenance": tag})
     return val
@@ -80,8 +123,24 @@ def _comparable(val: Any) -> Any:
 
 
 def merge_surveys(inventory: list[Building], surveys: list[Building]) -> MergeResult:
-    """Merge validated survey Building records into an inventory.
+    """Merge validated survey ``Building`` records into an inventory.
 
+    Parameters
+    ----------
+    inventory : list of koinon_schema.Building
+        The existing inventory. Not mutated.
+    surveys : list of koinon_schema.Building
+        Survey records, applied in list order. A building id not present in the
+        inventory is added; otherwise each field in :data:`MERGEABLE_FIELDS`
+        that the survey sets is merged by the rules below.
+
+    Returns
+    -------
+    MergeResult
+        Merged buildings, recorded conflicts and the count of changed buildings.
+
+    Notes
+    -----
     - Missing or non-MEASURED fields are updated and keep the provenance tag the
       survey carries for that field; untagged or MEASURED survey fields become
       MEASURED. A tag is never upgraded to MEASURED. Prior values are preserved
@@ -89,6 +148,16 @@ def merge_surveys(inventory: list[Building], surveys: list[Building]) -> MergeRe
     - Identical re-merges are idempotent no-ops.
     - Differing values against an existing MEASURED value leave the inventory
       unchanged and record a conflict; a non-MEASURED survey never downgrades it.
+    - The result can depend on survey order when surveys disagree, because the
+      first survey to fill an empty field becomes the ``MEASURED`` value the
+      later ones conflict with. The Limitations page shows an example.
+
+    Examples
+    --------
+    >>> from koinon_schema import Building
+    >>> res = merge_surveys([Building(id="B1")], [Building(id="B1", storeys=2)])
+    >>> res.buildings[0].storeys, res.updated_count, len(res.conflicts)
+    (2, 1, 0)
     """
     by_id: dict[str, Building] = {b.id: b.model_copy(deep=True) for b in inventory}
     order: list[str] = [b.id for b in inventory]
@@ -169,7 +238,26 @@ def merge_surveys(inventory: list[Building], surveys: list[Building]) -> MergeRe
 
 
 def load_buildings_file(path: Path) -> list[Building]:
-    """Load a list of Building records from JSON."""
+    """Load a list of ``Building`` records from a JSON file.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        JSON file holding an array of building objects, as written by the
+        survey form's export button or by ``field-kit merge --out``.
+
+    Returns
+    -------
+    list of koinon_schema.Building
+        The validated records.
+
+    Raises
+    ------
+    ValueError
+        If the file does not contain a JSON array.
+    pydantic.ValidationError
+        If any record fails ``Building`` validation.
+    """
     raw = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(raw, list):
         raise ValueError(f"{path} must contain a JSON array of Building records.")
@@ -177,7 +265,23 @@ def load_buildings_file(path: Path) -> list[Building]:
 
 
 def write_buildings_csv(buildings: list[Building], path: Path) -> None:
-    """Export Building records to CSV for downstream school-screen runs."""
+    """Export ``Building`` records to a flat CSV for downstream runs.
+
+    Provenance tags, history and uncertainty are not written; keep the JSON
+    output as the record of truth. Missing fields are written as empty strings.
+    The ``structural_class`` column holds the class-probability dict as JSON.
+
+    Parameters
+    ----------
+    buildings : list of koinon_schema.Building
+        Records to export.
+    path : pathlib.Path
+        Destination file. Parent directories are created.
+
+    Returns
+    -------
+    None
+    """
     fieldnames = [
         "id",
         "latitude",

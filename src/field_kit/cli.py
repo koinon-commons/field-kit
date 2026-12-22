@@ -1,4 +1,9 @@
-"""CLI for field-kit."""
+"""Command line interface for field-kit.
+
+Two subcommands: ``merge`` (inventory plus survey export in, merged inventory
+out) and ``build-form`` (write the offline HTML survey form). Exposed as the
+``field-kit`` console script.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +18,21 @@ from field_kit.merge import load_buildings_file, merge_surveys, write_buildings_
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the ``field-kit`` command line.
+
+    Parameters
+    ----------
+    argv : list of str or None, optional
+        Arguments after the program name. ``None`` reads ``sys.argv``.
+
+    Returns
+    -------
+    int
+        Process exit code: 0 on success. Conflicts do not change the exit code;
+        read the ``conflicts`` count printed by ``merge`` or use
+        ``--conflicts-out``. Invalid arguments exit through ``argparse``
+        (code 2); an unreadable or invalid input file raises.
+    """
     parser = argparse.ArgumentParser(prog="field-kit", description="Offline field survey tools.")
     sub = parser.add_subparsers(dest="command", required=True)
 

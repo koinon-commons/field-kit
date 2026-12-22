@@ -1,4 +1,16 @@
-"""Generate the self-contained offline field survey HTML form from koinon_schema."""
+"""Generate the self-contained offline field survey HTML form from koinon_schema.
+
+The form is one HTML file with inline CSS and JavaScript and no external URL, so
+it works on a phone with no connection. It records building attributes only and
+exports a JSON array that :func:`field_kit.merge.load_buildings_file` reads.
+
+Attributes
+----------
+INTERNAL_FIELDS : frozenset of str
+    ``Building`` fields that are bookkeeping rather than survey answers
+    (``field_provenance`` and ``field_history``); excluded from the form's
+    ``SCHEMA_FIELDS`` list.
+"""
 
 from __future__ import annotations
 
@@ -11,12 +23,30 @@ INTERNAL_FIELDS = frozenset({"field_provenance", "field_history"})
 
 
 def schema_field_names() -> list[str]:
-    """Return the ordered list of surveyable Building fields from koinon_schema."""
+    """Return the ordered list of surveyable ``Building`` fields.
+
+    Returns
+    -------
+    list of str
+        Field names from ``koinon_schema.Building.model_fields`` in declaration
+        order, without :data:`INTERNAL_FIELDS`. The form embeds this list and a
+        test fails if the form and the schema drift apart.
+    """
     return [name for name in Building.model_fields if name not in INTERNAL_FIELDS]
 
 
 def generate_form_html() -> str:
-    """Render a self-contained HTML form with inline CSS/JS and no external URLs."""
+    """Render the self-contained survey form.
+
+    Returns
+    -------
+    str
+        A complete HTML document with inline CSS and JavaScript and no external
+        URL. Numeric inputs carry the ``Building`` bounds (for example year
+        1600 to 2100). Floor area and occupancy are exported as ``Quantity``
+        objects in ``m2`` and ``persons`` tagged ``MEASURED``; a location is
+        exported with ``precision_m`` 10.0.
+    """
     fields_json = json.dumps(schema_field_names())
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -157,7 +187,19 @@ document.getElementById("exportBtn").addEventListener("click", () => {{
 
 
 def write_form(out_path: Path | None = None) -> Path:
-    """Write the generated HTML form to disk and return its path."""
+    """Write the generated HTML form to disk.
+
+    Parameters
+    ----------
+    out_path : pathlib.Path or None, optional
+        Destination file. Parent directories are created. When ``None`` the
+        packaged copy ``field_kit/form/index.html`` is rewritten.
+
+    Returns
+    -------
+    pathlib.Path
+        The path written.
+    """
     target = out_path or (Path(__file__).resolve().parent / "form" / "index.html")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(generate_form_html(), encoding="utf-8")
