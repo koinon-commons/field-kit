@@ -56,7 +56,7 @@ from field_kit.merge import merge_surveys
 
 first = merge_surveys([Building(id="SYN-1")], [Building(id="SYN-1", year_built=1968)])
 clash = merge_surveys(first.buildings, [Building(id="SYN-1", year_built=1972)])
-print(clash.buildings[0].year_built, len(clash.conflicts))   # 1968 1
+print(clash.buildings[0].year_built, len(clash.conflicts))  # 1968 1
 ```
 
 ## Gallery
