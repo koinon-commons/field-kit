@@ -3,6 +3,16 @@
 ## Unreleased
 
 ### Added
+- Documentation book: getting started, five tutorials with executed and checked output, five how-to guides, three theory pages (merge rules, provenance, properties), architecture, design notes, verification, limitations, FAQ, glossary, references, data formats.
+- API reference rendered from docstrings with `mkdocstrings`; full numpy-style docstrings for every public function, class and module.
+- Four figure scripts (`make_lifecycle`, `make_order`, `make_sweep`, `make_architecture`) and their images.
+- `scripts/docs_exec.py` runs docs examples and checks or refreshes their printed output.
+- `tests/test_properties.py` and extra docs tests (output blocks, nav, images, docstrings, doctests).
+- `examples/campaign_demo.py`.
+
+### Changed
+- Process notes (`DECISIONS`, `METHODS`, `NEEDS_SOURCES`, `GATE_REPORT`) removed from the tree; the useful content lives in the design notes, theory and references pages.
+
 - Docs: gallery, theory, API and worked-examples pages; MathJax; `scripts/figures/make_*.py` generating SYNTHETIC figures and the survey, sync and merge GIF; social preview image.
 - README badges, install note (side-by-side clone with `koinon-schema`) and repository map.
 - `CITATION.cff`, `SECURITY.md`.
