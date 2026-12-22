@@ -7,27 +7,59 @@ theme:
   name: material
   features:
     - navigation.sections
+    - navigation.top
     - content.code.copy
 markdown_extensions:
   - admonition
   - tables
+  - toc:
+      permalink: true
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
 extra_javascript:
   - javascripts/mathjax.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 nav:
   - Home: index.md
+  - Getting started: getting-started.md
+  - Tutorials:
+      - 1. Build the form: tutorials/01-build-the-form.md
+      - 2. Merge a survey: tutorials/02-merge-a-survey.md
+      - 3. Conflicts and idempotence: tutorials/03-conflicts.md
+      - 4. Provenance and history: tutorials/04-provenance-and-history.md
+      - 5. A campaign: tutorials/05-a-campaign.md
+  - How-to:
+      - Collect and export: howto/collect-and-export.md
+      - Resolve conflicts: howto/resolve-conflicts.md
+      - CSV and downstream: howto/csv-and-downstream.md
+      - Validate an export: howto/validate-an-export.md
+      - Use from Python: howto/use-from-python.md
+  - Theory:
+      - Merge rules: theory/merge-rules.md
+      - Provenance: theory/provenance.md
+      - Properties: theory/properties.md
   - Gallery: gallery.md
-  - Theory: theory.md
-  - Worked examples: examples.md
-  - API: api.md
-  - Modules:
-      - form_gen: form_gen.md
+  - API:
+      - Overview: reference/index.md
       - merge: merge.md
+      - form_gen: form_gen.md
       - cli: cli.md
-  - METHODS: METHODS.md
-  - DECISIONS: DECISIONS.md
-  - DEPENDENCIES: DEPENDENCIES.md
-  - NEEDS_SOURCES: NEEDS_SOURCES.md
+      - Data formats: reference/data-formats.md
+  - Architecture: architecture.md
+  - Design notes: design-notes.md
+  - Verification: verification.md
+  - Limitations: limitations.md
+  - FAQ: faq.md
+  - Glossary: glossary.md
+  - References: references.md
+  - Dependencies: dependencies.md
+  - Changelog: changelog.md

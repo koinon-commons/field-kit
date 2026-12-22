@@ -16,18 +16,29 @@ def test_D1_every_module_has_docs_page() -> None:
         if mod.stem == "__init__":
             continue
         assert (ROOT / "docs" / f"{mod.stem}.md").exists(), mod.stem
-    for name in ("index", "METHODS", "DECISIONS", "DEPENDENCIES", "NEEDS_SOURCES"):
+    for name in (
+        "index",
+        "getting-started",
+        "architecture",
+        "design-notes",
+        "verification",
+        "limitations",
+        "faq",
+        "glossary",
+        "references",
+        "changelog",
+        "dependencies",
+        "gallery",
+    ):
         assert (ROOT / "docs" / f"{name}.md").exists(), name
 
 
 def test_D2_example_blocks_run() -> None:
+    mod = _docs_exec()
     n = 0
-    for page in (ROOT / "docs").glob("*.md"):
-        text = page.read_text(encoding="utf-8")
-        for block in re.findall(r"```python example\n(.*?)```", text, re.S):
-            exec(compile(block, str(page), "exec"), {})
-            n += 1
-    assert n >= 3
+    for page in (ROOT / "docs").rglob("*.md"):
+        n += len(mod.run_page(page.read_text(encoding="utf-8")))
+    assert n >= 20
 
 
 def test_D3_changelog_matches_tags_and_version() -> None:
@@ -73,3 +84,74 @@ def test_D4_commit_subjects_and_no_trailers() -> None:
             continue
         assert "Co-Authored-By" not in body and "Signed-off-by" not in body, subject
         assert subject.startswith(PREFIXES) or subject in LEGACY, subject
+
+
+def _docs_exec():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("docs_exec", ROOT / "scripts" / "docs_exec.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_doc_output_blocks_match_real_runs() -> None:
+    mod = _docs_exec()
+    problems = []
+    checked = 0
+    for page in sorted((ROOT / "docs").rglob("*.md")):
+        problems += mod.check_page(page)
+        checked += len(re.findall(r"```text output", page.read_text(encoding="utf-8")))
+    assert not problems, "\n".join(problems)
+    assert checked >= 15
+
+
+def test_every_page_in_nav_and_every_nav_page_exists() -> None:
+    nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    listed = set(re.findall(r":\s+([\w/.-]+\.md)\s*$", nav, re.M))
+    on_disk = {p.relative_to(ROOT / "docs").as_posix() for p in (ROOT / "docs").rglob("*.md")}
+    assert listed == on_disk, listed ^ on_disk
+
+
+def test_every_image_referenced_in_docs_exists() -> None:
+    for page in (ROOT / "docs").rglob("*.md"):
+        for ref in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
+            assert (page.parent / ref).resolve().exists(), (page.name, ref)
+
+
+def test_no_em_dashes_in_docs_or_readme() -> None:
+    for path in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+        assert "\u2014" not in path.read_text(encoding="utf-8"), path
+
+
+def test_no_process_files_tracked() -> None:
+    names = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
+    banned = {"GATE_REPORT.md", "DECISIONS.md", "REPORT.md", "PROGRESS.md", "BLOCKERS.md"}
+    assert not [n for n in names if Path(n).name in banned]
+
+
+def test_public_api_has_docstrings() -> None:
+    import inspect
+
+    import field_kit
+    from field_kit import cli, form_gen, merge
+
+    for mod in (field_kit, cli, form_gen, merge):
+        assert mod.__doc__, mod.__name__
+        for name, obj in vars(mod).items():
+            if name.startswith("_") or getattr(obj, "__module__", None) != mod.__name__:
+                continue
+            if inspect.isfunction(obj) or inspect.isclass(obj):
+                assert obj.__doc__ and len(obj.__doc__.split()) > 5, f"{mod.__name__}.{name}"
+
+
+def test_docstring_examples_run() -> None:
+    import doctest
+
+    from field_kit import merge
+
+    res = doctest.testmod(merge)
+    assert res.failed == 0 and res.attempted >= 1
