@@ -11,3 +11,4 @@
 - **Tags depend on the survey file.** An export edited by hand can claim any tag; the merge trusts it as written.
 - **No verdicts.** The tool issues no safety, occupancy or structural judgement and must not be presented as one.
 - **Requires a side-by-side `koinon-schema` checkout** until that package is published.
+- **No real-data example is shipped.** The survey and inventory files in `examples/` are SYNTHETIC. A real public building dataset that carries the six mergeable fields, a clear open licence compatible with Apache-2.0, and a size under a few megabytes was not found and verified, and field-kit records what a surveyor enters, so a public dataset would not exercise the form-to-merge route. Rather than adapt data of unclear fitness, the tool is documented with synthetic inputs only. A real example will be added only with its source URL, licence and retrieval date recorded.
