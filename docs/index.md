@@ -26,4 +26,4 @@ It is not a structural assessment tool. It issues no safety or occupancy verdict
 
 ## Status
 
-Alpha (v0.1.1). The form, merge and CLI are implemented and tested on SYNTHETIC data. The tool has not been validated on a real field campaign; see [Limitations](limitations.md).
+Alpha (v0.1.2). The form, merge and CLI are implemented and tested on SYNTHETIC data. The tool has not been validated on a real field campaign; see [Limitations](limitations.md).

@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.1.2
 
 ### Added
+- The five tutorials are now executed Jupyter notebooks with stored outputs, rendered by `mkdocs-jupyter`; `scripts/make_notebooks.py` rebuilds them from `scripts/notebook_src/`, and the tests replay every stored cell and compare its output.
 - Documentation book: getting started, five tutorials with executed and checked output, five how-to guides, three theory pages (merge rules, provenance, properties), architecture, design notes, verification, limitations, FAQ, glossary, references, data formats.
 - API reference rendered from docstrings with `mkdocstrings`; full numpy-style docstrings for every public function, class and module.
 - Four figure scripts (`make_lifecycle`, `make_order`, `make_sweep`, `make_architecture`) and their images.

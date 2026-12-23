@@ -92,8 +92,8 @@ Acceptance criteria F1 to F5 and D1 to D4 live in `gates.json` and run through `
 
 | Date | Version | State |
 |---|---|---|
+| 2026-12-23 | v0.1.2 | Alpha. Documentation book with executed tutorial notebooks; no code behaviour change. Not validated on real field campaigns. |
 | 2026-12-15 | v0.1.1 | Alpha. Form, merge and CLI implemented; gates F1 to F5 and D1 to D4 tested. Not validated on real field campaigns. |
-| Unreleased | main | Documentation book, properties tests, new figures. See the [limitations](https://koinon-commons.github.io/field-kit/limitations/). |
 
 ## Repo map
 
