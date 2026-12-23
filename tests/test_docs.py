@@ -38,6 +38,8 @@ def test_D2_example_blocks_run() -> None:
     n = 0
     for page in (ROOT / "docs").rglob("*.md"):
         n += len(mod.run_page(page.read_text(encoding="utf-8")))
+    for nb in (ROOT / "docs").rglob("*.ipynb"):
+        n += len(mod.run_notebook(nb))
     assert n >= 20
 
 
@@ -104,13 +106,44 @@ def test_doc_output_blocks_match_real_runs() -> None:
         problems += mod.check_page(page)
         checked += len(re.findall(r"```text output", page.read_text(encoding="utf-8")))
     assert not problems, "\n".join(problems)
-    assert checked >= 15
+    assert checked >= 4
+
+
+def test_notebook_stored_outputs_match_real_runs() -> None:
+    mod = _docs_exec()
+    notebooks = sorted((ROOT / "docs" / "tutorials").glob("*.ipynb"))
+    assert len(notebooks) == 5
+    problems: list[str] = []
+    stored_cells = 0
+    for nb in notebooks:
+        problems += mod.check_notebook(nb)
+        stored_cells += sum(1 for _, stored, _ in mod.run_notebook(nb) if stored)
+    assert not problems, "\n".join(problems)
+    assert stored_cells >= 10
+
+
+def test_notebooks_have_stored_outputs_and_source_matches() -> None:
+    """Each notebook is the build of its source page and carries executed outputs."""
+    import json
+
+    for src in sorted((ROOT / "scripts" / "notebook_src").glob("*.md")):
+        nb = json.loads((ROOT / "docs" / "tutorials" / f"{src.stem}.ipynb").read_text("utf-8"))
+        text = src.read_text(encoding="utf-8")
+        code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
+        blocks = re.findall(r"```python example\n(.*?)```", text, re.S)
+        user_cells = [c for c in code_cells if "tempfile.mkdtemp" not in "".join(c["source"])]
+        assert ["".join(c["source"]) for c in user_cells] == [b.rstrip("\n") for b in blocks], src
+        assert all(c["outputs"] for c in user_cells if "print(" in "".join(c["source"])), src
 
 
 def test_every_page_in_nav_and_every_nav_page_exists() -> None:
     nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
-    listed = set(re.findall(r":\s+([\w/.-]+\.md)\s*$", nav, re.M))
-    on_disk = {p.relative_to(ROOT / "docs").as_posix() for p in (ROOT / "docs").rglob("*.md")}
+    listed = set(re.findall(r":\s+([\w/.-]+\.(?:md|ipynb))\s*$", nav, re.M))
+    on_disk = {
+        p.relative_to(ROOT / "docs").as_posix()
+        for ext in ("*.md", "*.ipynb")
+        for p in (ROOT / "docs").rglob(ext)
+    }
     assert listed == on_disk, listed ^ on_disk
 
 

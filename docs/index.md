@@ -15,7 +15,7 @@ It is not a structural assessment tool. It issues no safety or occupancy verdict
 | If you want to | Read |
 |---|---|
 | Install and run the first merge | [Getting started](getting-started.md) |
-| Learn by doing, with real executed output | [Tutorials](tutorials/01-build-the-form.md) |
+| Learn by doing, with real executed output | [Tutorials](tutorials/01-build-the-form.ipynb) |
 | Do one specific job | [How-to guides](howto/collect-and-export.md) |
 | Know exactly what the merge does, and why | [Merge rules](theory/merge-rules.md), [Provenance](theory/provenance.md), [Properties](theory/properties.md) |
 | Look up a function, class or flag | [API reference](reference/index.md) |

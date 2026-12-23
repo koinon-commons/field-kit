@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import re
 import sys
@@ -40,6 +41,47 @@ def run_page(text: str) -> list[tuple[re.Match[str], str]]:
         finally:
             os.chdir(cwd)
     return results
+
+
+def run_notebook(path: Path) -> list[tuple[str, str | None, str]]:
+    """Replay a notebook's code cells in one namespace; return (code, stored, real) per cell.
+
+    ``stored`` is the notebook's saved stdout stream for the cell, or None when the cell has none.
+    Cells run with the working directory at the notebook's folder so the setup cell finds ROOT.
+    """
+    nb = json.loads(path.read_text(encoding="utf-8"))
+    ns: dict = {"__name__": "__docs__"}
+    out: list[tuple[str, str | None, str]] = []
+    cwd = Path.cwd()
+    os.chdir(path.parent)
+    try:
+        for cell in nb["cells"]:
+            if cell["cell_type"] != "code":
+                continue
+            code = "".join(cell["source"])
+            stored = "".join(
+                "".join(o["text"])
+                for o in cell.get("outputs", [])
+                if o["output_type"] == "stream" and o["name"] == "stdout"
+            )
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                exec(compile(code, "<notebook cell>", "exec"), ns)
+            out.append((code, stored or None, buf.getvalue()))
+    finally:
+        os.chdir(cwd)
+    return out
+
+
+def check_notebook(path: Path) -> list[str]:
+    """Return mismatch messages between stored notebook outputs and a fresh replay."""
+    problems = []
+    for code, stored, real in run_notebook(path):
+        if (stored or "") != real:
+            problems.append(
+                f"{path.name}: stored output differs\n--- stored\n{stored}--- real\n{real}"
+            )
+    return problems
 
 
 def check_page(path: Path) -> list[str]:
@@ -79,6 +121,10 @@ def main() -> int:
             for msg in check_page(page):
                 print(msg)
                 bad += 1
+    for nb in sorted(DOCS.rglob("*.ipynb")):
+        for msg in check_notebook(nb):
+            print(msg)
+            bad += 1
     return 1 if bad else 0
 
 

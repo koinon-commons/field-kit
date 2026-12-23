@@ -60,4 +60,4 @@ print(merged.field_provenance)
 
 (`ROOT` is the repository root; the docs test runner defines it.)
 
-Next: the [tutorials](tutorials/01-build-the-form.md), or the [how-to guides](howto/collect-and-export.md) if you already know what you need.
+Next: the [tutorials](tutorials/01-build-the-form.ipynb), or the [how-to guides](howto/collect-and-export.md) if you already know what you need.

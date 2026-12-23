@@ -5,7 +5,7 @@
 3. Open it in the phone browser. For each building enter the **Building ID** (required) and any of year built, storeys, structural class, floor area (m2), occupancy count (persons) and latitude/longitude. Leave unknown fields empty; empty fields are omitted from the export, never written as zero.
 4. Tap **Add Building Observation** after each building. The preview box shows the JSON so far.
 5. Tap **Export Survey JSON**. The browser downloads `survey_export.json`.
-6. Bring the file back and merge it (see [Tutorial 2](../tutorials/02-merge-a-survey.md)).
+6. Bring the file back and merge it (see [Tutorial 2](../tutorials/02-merge-a-survey.ipynb)).
 
 What the form writes, per observation:
 

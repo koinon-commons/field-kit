@@ -21,6 +21,9 @@ markdown_extensions:
       base_path: ["."]
 plugins:
   - search
+  - mkdocs-jupyter:
+      include_source: false
+      execute: false
   - mkdocstrings:
       handlers:
         python:
@@ -32,11 +35,11 @@ nav:
   - Home: index.md
   - Getting started: getting-started.md
   - Tutorials:
-      - 1. Build the form: tutorials/01-build-the-form.md
-      - 2. Merge a survey: tutorials/02-merge-a-survey.md
-      - 3. Conflicts and idempotence: tutorials/03-conflicts.md
-      - 4. Provenance and history: tutorials/04-provenance-and-history.md
-      - 5. A campaign: tutorials/05-a-campaign.md
+      - 1. Build the form: tutorials/01-build-the-form.ipynb
+      - 2. Merge a survey: tutorials/02-merge-a-survey.ipynb
+      - 3. Conflicts and idempotence: tutorials/03-conflicts.ipynb
+      - 4. Provenance and history: tutorials/04-provenance-and-history.ipynb
+      - 5. A campaign: tutorials/05-a-campaign.ipynb
   - How-to:
       - Collect and export: howto/collect-and-export.md
       - Resolve conflicts: howto/resolve-conflicts.md

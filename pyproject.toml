@@ -32,6 +32,7 @@ packages = ["src/field_kit"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["docs/tutorials/*.ipynb"]
 target-version = "py312"
 
 [tool.ruff.lint]

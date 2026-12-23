@@ -38,6 +38,16 @@ done
 ## Refreshing printed output
 
 ```bash
-uv run python scripts/docs_exec.py          # check
+uv run python scripts/docs_exec.py          # check pages and notebooks
 uv run python scripts/docs_exec.py --write  # rewrite output blocks from a real run
 ```
+
+## Tutorial notebooks
+
+The five tutorials are Jupyter notebooks under `docs/tutorials/`, rendered by `mkdocs-jupyter`, with the outputs of a real kernel run stored in the files. Their source is the Markdown in `scripts/notebook_src/`; rebuild and re-execute them with:
+
+```bash
+uv run --with nbformat --with nbclient --with ipykernel python scripts/make_notebooks.py
+```
+
+The test suite replays every code cell and compares what it prints with the stored output, and checks that the notebook code equals its source page, so a stale notebook fails a test.
